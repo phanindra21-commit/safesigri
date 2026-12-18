@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSigri - Sleep safe this winter</title>
+<meta name="theme-color" content="#1b1410">
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #15100d; --card: #221a15; --card2: #2c221b; --text: #f6efe8; --muted: #bfae9f;
+    --ember: #ff7a1a; --ember2: #ffb347; --high: #ff4d4d; --med: #ffb020; --low: #3ecf8e;
+    --line: #3a2e25;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 18px 20px 8px; max-width: 760px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: radial-gradient(circle at 50% 70%, var(--ember2), var(--ember) 55%, #8a2b00); display: grid; place-items: center; font-size: 20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .3px; }
+  .tag { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 40px; }
+  nav { display: flex; gap: 8px; margin: 10px 0 14px; }
+  nav button { flex: 1; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; font-size: 14px; cursor: pointer; }
+  nav button.on { color: var(--text); border-color: var(--ember); background: var(--card2); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px; font-size: 15px; }
+  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
+  .btn { background: linear-gradient(135deg, var(--ember), #e0480b); color: #fff; border: 0; border-radius: 12px; padding: 13px 18px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 14px; }
+  .btn.alt { background: var(--card2); border: 1px solid var(--line); }
+  .btn.safe { background: linear-gradient(135deg, #2bb673, #138a52); font-size: 20px; padding: 18px; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .toggles label { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--text); cursor: pointer; }
+  .toggles input { width: 22px; height: 22px; accent-color: var(--ember); }
+  .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
+  .canvas-wrap { position: relative; margin-top: 12px; display: none; }
+  canvas { width: 100%; border-radius: 12px; display: block; }
+  .result { display: none; }
+  .gauge { display: flex; align-items: center; gap: 18px; }
+  .gauge svg { flex: 0 0 120px; }
+  .level { font-size: 26px; font-weight: 800; }
+  .HIGH { color: var(--high); } .MEDIUM { color: var(--med); } .LOW { color: var(--low); }
+  .bd { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  .bd td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .bd td.pts { text-align: right; color: var(--ember2); font-weight: 700; white-space: nowrap; }
+  .bd small { color: var(--muted); display: block; }
+  ul.actions { padding-left: 20px; margin: 8px 0 0; } ul.actions li { margin: 6px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 4px 10px; font-size: 12px; color: var(--muted); }
+  .chip.hz { border-color: var(--ember); color: var(--ember2); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .warn { background: #3a1410; border: 1px solid #7a2a1f; border-radius: 12px; padding: 12px; font-size: 14px; }
+  .big-time { font-size: 56px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 10px 0; }
+  .status-pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+  .s-ACTIVE { background: #3a2a0c; color: var(--med); } .s-SAFE { background: #0f3324; color: var(--low); } .s-ALERTED { background: #3d1111; color: var(--high); }
+  .timeline { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; }
+  .timeline li { padding: 6px 0 6px 14px; border-left: 2px solid var(--ember); margin-left: 4px; }
+  .timeline time { color: var(--muted); margin-right: 6px; }
+  .err { color: #ff8a80; font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
+  .hidden { display: none !important; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff6; border-top-color: #fff; border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: -3px; margin-right: 8px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 16px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">🔥</div>
+    <div><h1>SafeSigri</h1><p class="tag">Angithi jalaayein, par surakshit soyein · Stay warm, wake up safe</p></div>
+  </div>
+</header>
+
+<main>
+  <nav>
+    <button data-tab="check" class="on">1 · Room check</button>
+    <button data-tab="timer">2 · Safety timer</button>
+    <button data-tab="family">3 · Family</button>
+  </nav>
+
+  <!-- ROOM CHECK -->
+  <section id="tab-check">
+    <div class="card">
+      <h2>Is your room safe to sleep in tonight?</h2>
+      <div class="drop" id="drop">📷 Tap to take or choose a photo of the room<br><small>Show the angithi / heater / geyser and the window</small></div>
+      <input type="file" id="photo" accept="image/*" capture="environment" class="hidden">
+      <div class="canvas-wrap" id="canvasWrap"><canvas id="canvas"></canvas></div>
+      <div class="toggles">
+        <label><input type="checkbox" id="qFire"> A fire, angithi, coal or gas heater is burning</label>
+        <label><input type="checkbox" id="qClosed"> Window and door are closed</label>
+        <label><input type="checkbox" id="qSleep"> Someone will sleep in this room</label>
+      </div>
+      <button class="btn" id="analyzeBtn">Check my room</button>
+      <div class="err" id="analyzeErr"></div>
+    </div>
+
+    <div class="card result" id="result">
+      <div class="gauge">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#3a2e25" stroke-width="12"/>
+          <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#ff7a1a" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+          <text id="scoreTxt" x="60" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="#f6efe8">0</text>
+          <text x="60" y="86" text-anchor="middle" font-size="11" fill="#bfae9f">/ 100</text>
+        </svg>
+        <div>
+          <div class="level" id="levelTxt">-</div>
+          <div id="weatherTxt" class="note"></div>
+          <button class="btn alt" id="playBtn" style="margin-top:8px;padding:9px">🔊 Play voice warning</button>
+        </div>
+      </div>
+      <table class="bd" id="breakdown"></table>
+      <h2 style="margin-top:16px">Do this now</h2>
+      <ul class="actions" id="actions"></ul>
+      <div class="chips" id="chips"></div>
+      <button class="btn" id="goTimer">Start safety timer →</button>
+      <p class="note">⚠️ SafeSigri is not a carbon-monoxide detector. Always ventilate and use a CO alarm. Emergency: 112.</p>
+    </div>
+  </section>
+
+  <!-- SAFETY TIMER -->
+  <section id="tab-timer" class="hidden">
+    <div class="card" id="timerSetup">
+      <h2>Safety timer</h2>
+      <p class="tag">If you don't tap "I'm safe" in time, your family gets an alert email in English, Hindi and Telugu.</p>
+      <label>Check in after</label>
+      <select id="minutes">
+        <option value="1">1 minute (demo)</option>
+        <option value="15">15 minutes</option>
+        <option value="30" selected>30 minutes</option>
+        <option value="60">1 hour</option>
+        <option value="120">2 hours</option>
+        <option value="480">8 hours (overnight)</option>
+      </select>
+      <button class="btn" id="startBtn">Start timer</button>
+      <div class="err" id="timerErr"></div>
+    </div>
+    <div class="card hidden" id="timerRun">
+      <div style="text-align:center"><span class="status-pill s-ACTIVE" id="pill">ACTIVE</span></div>
+      <div class="big-time" id="countdown">--:--</div>
+      <button class="btn safe" id="safeBtn">✅ I'm safe</button>
+      <div class="warn hidden" id="overdue" style="margin-top:12px">⏰ Time is up! Tap "I'm safe" now - otherwise your family will be alerted.</div>
+      <ul class="timeline" id="timeline"></ul>
+      <button class="btn alt" id="shareBtn">🔗 Copy family status link</button>
+      <button class="btn alt" id="newTimerBtn">Start a new timer</button>
+    </div>
+  </section>
+
+  <!-- FAMILY -->
+  <section id="tab-family" class="hidden">
+    <div class="card">
+      <h2>Who should we alert?</h2>
+      <label>Your name</label><input id="name" placeholder="e.g. Ramesh">
+      <label>City</label>
+      <select id="city">
+        <option value="Delhi|28.61|77.21">Delhi</option>
+        <option value="Lucknow|26.85|80.95">Lucknow</option>
+        <option value="Jaipur|26.91|75.79">Jaipur</option>
+        <option value="Patna|25.59|85.14">Patna</option>
+        <option value="Chandigarh|30.73|76.78">Chandigarh</option>
+        <option value="Shimla|31.10|77.17">Shimla</option>
+        <option value="Srinagar|34.08|74.80">Srinagar</option>
+        <option value="Kolkata|22.57|88.36">Kolkata</option>
+        <option value="Mumbai|19.08|72.88">Mumbai</option>
+        <option value="Bengaluru|12.97|77.59">Bengaluru</option>
+        <option value="Chennai|13.08|80.27">Chennai</option>
+        <option value="Hyderabad|17.39|78.49">Hyderabad</option>
+      </select>
+      <label>Family email 1</label><input id="c1" type="email" placeholder="family@example.com">
+      <label>Family email 2 (optional)</label><input id="c2" type="email">
+      <button class="btn" id="saveBtn">Save family contacts</button>
+      <div class="note" id="saveMsg"></div>
+      <div class="err" id="saveErr"></div>
+    </div>
+  </section>
+</main>
+<footer>Built on AWS · Rekognition · Polly · Translate · Lambda · API Gateway · DynamoDB · SNS · EventBridge · Amplify<br>Team Hykers · AWS Winter Hacks 2026</footer>
+
+<script>
+const CFG = window.SAFESIGRI_CONFIG || {};
+const $ = (id) => document.getElementById(id);
+const store = {  // localStorage can be unavailable; fall back to memory
+  mem: {},
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return this.mem[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { this.mem[k] = v; } }
+};
+let lastResult = null, audioB64 = null, session = null, tick = null, poll = null, alarmCtx = null;
+
+// ---------- tabs ----------
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  ["check", "timer", "family"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---------- API ----------
+async function api(url, payload, method = "POST") {
+  const opts = method === "GET" ? {} : { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) };
+  const res = await fetch(url, opts);
+  let data = await res.json();
+  if (data && typeof data.body === "string") { try { data = JSON.parse(data.body); } catch (e) {} }
+  if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+// ---------- photo ----------
+let photoImg = null;
+$("drop").onclick = () => $("photo").click();
+$("photo").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { photoImg = img; drawPhoto([]); $("canvasWrap").style.display = "block"; $("drop").innerHTML = "📷 Change photo"; };
+  img.src = URL.createObjectURL(f);
+};
+function drawPhoto(boxes) {
+  const c = $("canvas"), img = photoImg; if (!img) return;
+  const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const lw = Math.max(3, c.width / 200);
+  boxes.forEach(b => {
+    const x = b.box.Left * c.width, y = b.box.Top * c.height, w = b.box.Width * c.width, h = b.box.Height * c.height;
+    g.strokeStyle = b.hazard ? "#ff4d4d" : "#4fc3f7"; g.lineWidth = lw; g.strokeRect(x, y, w, h);
+    const label = `${b.hazard ? "⚠ " : ""}${b.label} ${Math.round(b.confidence)}%`;
+    g.font = `bold ${Math.max(14, c.width / 40)}px Segoe UI, Arial`;
+    const tw = g.measureText(label).width + 12, th = Math.max(20, c.width / 32);
+    g.fillStyle = b.hazard ? "#ff4d4d" : "#4fc3f7"; g.fillRect(x, Math.max(0, y - th), tw, th);
+    g.fillStyle = "#fff"; g.fillText(label, x + 6, Math.max(th - 6, y - 6));
+  });
+}
+function photoBase64() {
+  const c = document.createElement("canvas"), img = photoImg;
+  const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+}
+
+// ---------- analyze ----------
+$("analyzeBtn").onclick = async () => {
+  $("analyzeErr").textContent = "";
+  if (!photoImg) { $("analyzeErr").textContent = "Please add a photo of the room first."; return; }
+  const btn = $("analyzeBtn"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>AI is checking your room...';
+  const [city, lat, lon] = ($("city").value || "Delhi|28.61|77.21").split("|");
+  try {
+    const r = await api(CFG.ANALYZE_URL, {
+      image: photoBase64(), lat: parseFloat(lat), lon: parseFloat(lon), voice: true,
+      answers: { fireBurning: $("qFire").checked, windowClosed: $("qClosed").checked, someoneSleeping: $("qSleep").checked }
+    });
+    lastResult = r; showResult(r, city);
+  } catch (e) {
+    $("analyzeErr").textContent = "Could not check the room: " + e.message;
+  } finally { btn.disabled = false; btn.textContent = "Check my room"; }
+};
+
+function showResult(r, city) {
+  drawPhoto(r.boxes || []);
+  $("result").style.display = "block";
+  const colors = { HIGH: "#ff4d4d", MEDIUM: "#ffb020", LOW: "#3ecf8e" };
+  $("arc").style.stroke = colors[r.riskLevel];
+  $("arc").style.transition = "stroke-dashoffset 1s ease";
+  requestAnimationFrame(() => $("arc").style.strokeDashoffset = 314.16 * (1 - r.score / 100));
+  let n = 0; const step = () => { n = Math.min(r.score, n + 2); $("scoreTxt").textContent = n; if (n < r.score) requestAnimationFrame(step); }; step();
+  $("levelTxt").textContent = r.riskLevel + " RISK"; $("levelTxt").className = "level " + r.riskLevel;
+  $("weatherTxt").textContent = r.weather && r.weather.tempC != null ? `🌡️ ${city} now: ${r.weather.tempC} °C, humidity ${r.weather.humidity}%` : "";
+  $("breakdown").innerHTML = (r.breakdown || []).map(b => `<tr><td>${b.factor}<small>${b.detail}</small></td><td class="pts">+${b.points}</td></tr>`).join("");
+  $("actions").innerHTML = (r.actions || []).map(a => `<li>${a}</li>`).join("");
+  const hz = new Set((r.detected && r.detected.fire) || []);
+  $("chips").innerHTML = Object.entries(r.labels || {}).slice(0, 12).map(([k, v]) => `<span class="chip ${hz.has(k) ? "hz" : ""}">${k} ${Math.round(v)}%</span>`).join("");
+  audioB64 = r.audio || null;
+  $("playBtn").classList.toggle("hidden", !audioB64);
+  if (audioB64) playVoice();
+  if (r.timerSuggestionMinutes) $("minutes").value = String([15, 30, 60, 120, 480].includes(r.timerSuggestionMinutes) ? r.timerSuggestionMinutes : 30);
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+function playVoice() { if (!audioB64) return; new Audio("data:audio/mpeg;base64," + audioB64).play().catch(() => {}); }
+$("playBtn").onclick = playVoice;
+$("goTimer").onclick = () => showTab("timer");
+
+// ---------- family contacts ----------
+$("saveBtn").onclick = async () => {
+  $("saveErr").textContent = ""; $("saveMsg").textContent = "";
+  const [city, lat, lon] = $("city").value.split("|");
+  const contacts = [$("c1").value.trim(), $("c2").value.trim()].filter(Boolean);
+  try {
+    const r = await api(CFG.SESSION_URL, { action: "saveUser", userId: store.get("userId"), name: $("name").value.trim() || "Friend", city, lat: parseFloat(lat), lon: parseFloat(lon), contacts });
+    store.set("userId", r.userId); store.set("name", $("name").value.trim()); store.set("city", $("city").value);
+    $("saveMsg").textContent = `✅ Saved. ${r.subscribed && r.subscribed.length ? "Ask your family to open the AWS email and click 'Confirm subscription' once." : ""}`;
+  } catch (e) { $("saveErr").textContent = "Could not save: " + e.message; }
+};
+(function restore() {
+  if (store.get("name")) $("name").value = store.get("name");
+  if (store.get("city")) $("city").value = store.get("city");
+})();
+
+// ---------- timer ----------
+$("startBtn").onclick = async () => {
+  $("timerErr").textContent = "";
+  if (!store.get("userId")) { $("timerErr").textContent = "First add your family contacts in tab 3."; return; }
+  try {
+    const r = await api(CFG.SESSION_URL, { action: "startTimer", userId: store.get("userId"), minutes: parseInt($("minutes").value, 10),
+      riskLevel: lastResult ? lastResult.riskLevel : "UNKNOWN", score: lastResult ? lastResult.score : 0 });
+    session = { id: r.sessionId, deadline: r.deadline };
+    store.set("sessionId", r.sessionId);
+    startRunning();
+  } catch (e) { $("timerErr").textContent = "Could not start timer: " + e.message; }
+};
+function startRunning() {
+  $("timerSetup").classList.add("hidden"); $("timerRun").classList.remove("hidden");
+  clearInterval(tick); clearInterval(poll);
+  tick = setInterval(updateCountdown, 500); updateCountdown();
+  poll = setInterval(refreshStatus, 8000); refreshStatus();
+}
+function updateCountdown() {
+  if (!session) return;
+  const left = session.deadline - Math.floor(Date.now() / 1000);
+  const s = Math.max(0, left);
+  $("countdown").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const over = left <= 0 && session.status !== "SAFE" && session.status !== "ALERTED";
+  $("overdue").classList.toggle("hidden", !over);
+  if (over && !session.alarmed) { session.alarmed = true; alarm(); playVoice(); }
+}
+async function refreshStatus() {
+  if (!session) return;
+  try {
+    const s = await api(CFG.SESSION_URL + "?sessionId=" + encodeURIComponent(session.id), null, "GET");
+    session.status = s.status; session.deadline = s.deadline;
+    $("pill").textContent = s.status; $("pill").className = "status-pill s-" + s.status;
+    $("timeline").innerHTML = (s.timeline || []).map(t => `<li><time>${new Date(t.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>${t.event}</li>`).join("");
+    if (s.status !== "ACTIVE") { clearInterval(tick); $("overdue").classList.add("hidden"); stopAlarm(); if (s.status === "SAFE") $("countdown").textContent = "SAFE"; if (s.status === "ALERTED") $("countdown").textContent = "ALERTED"; }
+  } catch (e) { /* keep trying */ }
+}
+$("safeBtn").onclick = async () => {
+  if (!session) return;
+  try { await api(CFG.SESSION_URL, { action: "imSafe", sessionId: session.id }); stopAlarm(); refreshStatus(); }
+  catch (e) { alert("Could not check in: " + e.message); }
+};
+$("shareBtn").onclick = () => {
+  const link = location.href.replace(/[^/]*$/, "") + "status.html?id=" + (session ? session.id : "");
+  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => alert("Copied:\n" + link), () => prompt("Family status link:", link));
+};
+$("newTimerBtn").onclick = () => { clearInterval(tick); clearInterval(poll); stopAlarm(); session = null; $("timerRun").classList.add("hidden"); $("timerSetup").classList.remove("hidden"); };
+
+// ---------- alarm (Web Audio beeps) ----------
+function alarm() {
+  try {
+    alarmCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let t = alarmCtx.currentTime;
+    for (let i = 0; i < 10; i++) {
+      const o = alarmCtx.createOscillator(), g = alarmCtx.createGain();
+      o.frequency.value = i % 2 ? 880 : 660; o.connect(g); g.connect(alarmCtx.destination);
+      g.gain.setValueAtTime(0.25, t + i * 0.4); g.gain.setValueAtTime(0, t + i * 0.4 + 0.3);
+      o.start(t + i * 0.4); o.stop(t + i * 0.4 + 0.32);
+    }
+  } catch (e) {}
+}
+function stopAlarm() { try { alarmCtx && alarmCtx.close(); } catch (e) {} alarmCtx = null; }
+
+// Resume a running timer after reload
+(async function resume() {
+  const sid = store.get("sessionId"); if (!sid) return;
+  try {
+    const s = await api(CFG.SESSION_URL + "?sessionId=" + encodeURIComponent(sid), null, "GET");
+    if (s.status === "ACTIVE") { session = { id: sid, deadline: s.deadline, status: s.status }; showTab("timer"); startRunning(); }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

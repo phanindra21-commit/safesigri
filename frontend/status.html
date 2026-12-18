@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSigri - Family status</title>
+<script src="config.js"></script>
+<style>
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #15100d; color: #f6efe8; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+  .card { background: #221a15; border: 1px solid #3a2e25; border-radius: 16px; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .muted { color: #bfae9f; font-size: 14px; }
+  .pill { display: inline-block; padding: 8px 18px; border-radius: 24px; font-weight: 800; font-size: 20px; margin: 16px 0; }
+  .ACTIVE { background: #3a2a0c; color: #ffb020; } .SAFE { background: #0f3324; color: #3ecf8e; } .ALERTED { background: #3d1111; color: #ff4d4d; }
+  ul { list-style: none; padding: 0; } li { padding: 8px 0 8px 14px; border-left: 2px solid #ff7a1a; margin-left: 4px; }
+  time { color: #bfae9f; margin-right: 8px; }
+  .help { background: #3a1410; border: 1px solid #7a2a1f; border-radius: 12px; padding: 12px; margin-top: 14px; font-size: 14px; }
+  a { color: #ffb347; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>🔥 SafeSigri family status</h1>
+    <div class="muted" id="who">Loading...</div>
+    <div class="pill" id="pill">...</div>
+    <div class="muted" id="detail"></div>
+    <ul id="timeline"></ul>
+    <div class="help hidden" id="help" style="display:none">
+      <b>What to do now:</b> call them immediately. If there is no answer, go in person or ask a neighbour,
+      open the doors and windows, and move everyone to fresh air. Headache, dizziness, vomiting or
+      unconsciousness can mean carbon-monoxide poisoning. <b>Call 112.</b>
+    </div>
+    <p class="muted" style="margin-top:14px">Updates every 10 seconds · SafeSigri is not a CO detector.</p>
+  </div>
+</main>
+<script>
+const CFG = window.SAFESIGRI_CONFIG || {};
+const id = new URLSearchParams(location.search).get("id");
+const fmt = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+async function load() {
+  if (!id) { document.getElementById("who").textContent = "No session id in the link."; return; }
+  try {
+    const res = await fetch(CFG.SESSION_URL + "?sessionId=" + encodeURIComponent(id));
+    let s = await res.json();
+    if (s && typeof s.body === "string") s = JSON.parse(s.body);
+    if (s.error) throw new Error(s.error);
+    document.getElementById("who").textContent = `${s.name}${s.city ? " · " + s.city : ""} · room risk ${s.riskLevel} (${s.score}/100)`;
+    const pill = document.getElementById("pill");
+    const label = { ACTIVE: "⏳ Timer running", SAFE: "✅ Safe - checked in", ALERTED: "🚨 Missed check-in" }[s.status] || s.status;
+    pill.textContent = label; pill.className = "pill " + s.status;
+    document.getElementById("detail").textContent = s.status === "ACTIVE" ? `Check-in due at ${fmt(s.deadline)}` : "";
+    document.getElementById("timeline").innerHTML = (s.timeline || []).map(t => `<li><time>${fmt(t.t)}</time>${t.event}</li>`).join("");
+    document.getElementById("help").style.display = s.status === "ALERTED" ? "block" : "none";
+  } catch (e) { document.getElementById("who").textContent = "Could not load status: " + e.message; }
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

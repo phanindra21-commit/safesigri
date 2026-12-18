@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSigri API test</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 22px; }
+  label { display: block; margin: 8px 0; }
+  button { padding: 10px 18px; font-size: 16px; margin-top: 12px; cursor: pointer; }
+  #level { font-size: 28px; font-weight: bold; margin: 16px 0 4px; }
+  .HIGH { color: #b00020; } .MEDIUM { color: #d35400; } .LOW { color: #1e8449; }
+  pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; font-size: 13px; }
+  img { max-width: 100%; margin-top: 10px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>SafeSigri /analyze test</h1>
+<label>API URL<br>
+  <input id="url" style="width:100%" value="https://fe2fj4ha0f.execute-api.ap-southeast-2.amazonaws.com/default/safesigri-analyze">
+</label>
+<label>Room photo <input type="file" id="photo" accept="image/*"></label>
+<img id="preview" alt="">
+<label><input type="checkbox" id="fire"> Fire / angithi / gas heater is burning</label>
+<label><input type="checkbox" id="closed"> Window and door are closed</label>
+<label><input type="checkbox" id="sleep"> Someone will sleep in this room</label>
+<button id="go">Check room</button>
+<div id="level"></div>
+<pre id="out">Pick a photo and press "Check room".</pre>
+
+<script>
+// Shrink the photo to max 1024 px JPEG so it stays well under API limits.
+function toBase64Jpeg(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+document.getElementById("photo").onchange = (e) => {
+  const f = e.target.files[0];
+  if (f) document.getElementById("preview").src = URL.createObjectURL(f);
+};
+
+document.getElementById("go").onclick = async () => {
+  const out = document.getElementById("out");
+  const level = document.getElementById("level");
+  const file = document.getElementById("photo").files[0];
+  if (!file) { out.textContent = "Please choose a photo first."; return; }
+  out.textContent = "Analysing...";
+  level.textContent = "";
+  try {
+    const image = await toBase64Jpeg(file);
+    const body = JSON.stringify({
+      image,
+      answers: {
+        fireBurning: document.getElementById("fire").checked,
+        windowClosed: document.getElementById("closed").checked,
+        someoneSleeping: document.getElementById("sleep").checked
+      }
+    });
+    // text/plain avoids a CORS preflight; the Lambda parses the JSON body anyway.
+    const res = await fetch(document.getElementById("url").value.trim(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body
+    });
+    let data = await res.json();
+    // If API Gateway passes the Lambda result through un-proxied, unwrap it.
+    if (data && typeof data.body === "string") {
+      try { data = JSON.parse(data.body); } catch (e) {}
+    }
+    if (data.riskLevel) {
+      level.textContent = "Risk: " + data.riskLevel;
+      level.className = data.riskLevel;
+    }
+    out.textContent = JSON.stringify(data, null, 2);
+  } catch (err) {
+    out.textContent = "Error: " + err.message +
+      "\n\nIf this says 'Failed to fetch', send a screenshot of the browser console (F12 > Console).";
+  }
+};
+</script>
+</body>
+</html>
