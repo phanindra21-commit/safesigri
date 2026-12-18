@@ -1,371 +1,484 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafeSigri - Sleep safe this winter</title>
-<meta name="theme-color" content="#1b1410">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1F16">
+<title>SafeSigri · Detect · Alert · Protect</title>
+<meta name="description" content="SafeSigri - AI carbon-monoxide safety for homes that burn angithi, coal or gas heaters in winter.">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-  :root {
-    --bg: #15100d; --card: #221a15; --card2: #2c221b; --text: #f6efe8; --muted: #bfae9f;
-    --ember: #ff7a1a; --ember2: #ffb347; --high: #ff4d4d; --med: #ffb020; --low: #3ecf8e;
-    --line: #3a2e25;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 18px 20px 8px; max-width: 760px; margin: 0 auto; }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .logo { width: 38px; height: 38px; border-radius: 10px; background: radial-gradient(circle at 50% 70%, var(--ember2), var(--ember) 55%, #8a2b00); display: grid; place-items: center; font-size: 20px; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: .3px; }
-  .tag { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
-  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 40px; }
-  nav { display: flex; gap: 8px; margin: 10px 0 14px; }
-  nav button { flex: 1; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 12px; padding: 10px 6px; font-size: 14px; cursor: pointer; }
-  nav button.on { color: var(--text); border-color: var(--ember); background: var(--card2); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-  h2 { font-size: 18px; margin: 0 0 10px; }
-  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
-  input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 11px; font-size: 15px; }
-  .row { display: flex; gap: 10px; } .row > * { flex: 1; }
-  .btn { background: linear-gradient(135deg, var(--ember), #e0480b); color: #fff; border: 0; border-radius: 12px; padding: 13px 18px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 14px; }
-  .btn.alt { background: var(--card2); border: 1px solid var(--line); }
-  .btn.safe { background: linear-gradient(135deg, #2bb673, #138a52); font-size: 20px; padding: 18px; }
-  .btn:disabled { opacity: .5; cursor: wait; }
-  .toggles label { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--text); cursor: pointer; }
-  .toggles input { width: 22px; height: 22px; accent-color: var(--ember); }
-  .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
-  .canvas-wrap { position: relative; margin-top: 12px; display: none; }
-  canvas { width: 100%; border-radius: 12px; display: block; }
-  .result { display: none; }
-  .gauge { display: flex; align-items: center; gap: 18px; }
-  .gauge svg { flex: 0 0 120px; }
-  .level { font-size: 26px; font-weight: 800; }
-  .HIGH { color: var(--high); } .MEDIUM { color: var(--med); } .LOW { color: var(--low); }
-  .bd { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-  .bd td { padding: 8px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .bd td.pts { text-align: right; color: var(--ember2); font-weight: 700; white-space: nowrap; }
-  .bd small { color: var(--muted); display: block; }
-  ul.actions { padding-left: 20px; margin: 8px 0 0; } ul.actions li { margin: 6px 0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 4px 10px; font-size: 12px; color: var(--muted); }
-  .chip.hz { border-color: var(--ember); color: var(--ember2); }
-  .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
-  .warn { background: #3a1410; border: 1px solid #7a2a1f; border-radius: 12px; padding: 12px; font-size: 14px; }
-  .big-time { font-size: 56px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 10px 0; }
-  .status-pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; }
-  .s-ACTIVE { background: #3a2a0c; color: var(--med); } .s-SAFE { background: #0f3324; color: var(--low); } .s-ALERTED { background: #3d1111; color: var(--high); }
-  .timeline { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; }
-  .timeline li { padding: 6px 0 6px 14px; border-left: 2px solid var(--ember); margin-left: 4px; }
-  .timeline time { color: var(--muted); margin-right: 6px; }
-  .err { color: #ff8a80; font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
-  .hidden { display: none !important; }
-  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff6; border-top-color: #fff; border-radius: 50%; animation: s 0.8s linear infinite; vertical-align: -3px; margin-right: 8px; }
-  @keyframes s { to { transform: rotate(360deg); } }
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 16px 30px; }
+:root{--ink:#0B1F16;--forest:#14532D;--green:#22C55E;--mint:#DCFCE7;--bg:#F8FAF9;--text:#111827;--muted:#6B7280;
+--safe:#16A34A;--warn:#F59E0B;--danger:#EF4444;--card:#fff;--line:#E5ECE8;--r:20px;--shadow:0 6px 24px rgba(11,31,22,.07)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative}
+header{background:linear-gradient(160deg,var(--ink) 0%,var(--forest) 100%);color:#fff;padding:18px 20px 46px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.25),transparent 70%)}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.brand img{width:44px;height:44px}
+.brand h1{font-size:24px;font-weight:700;letter-spacing:-.3px;line-height:1}
+.brand h1 span{color:var(--green)}
+.tag{font-size:9.5px;letter-spacing:3px;color:#A7D7B8;margin-top:5px;font-weight:500}
+.online{margin-left:auto;font-size:12px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);padding:6px 11px;border-radius:99px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.hello{position:relative;z-index:1;margin-top:18px;font-size:14px;color:#CDE9D6}
+.hello b{display:block;font-size:20px;color:#fff;font-weight:600;margin-top:2px}
+main{padding:0 16px;margin-top:-28px;position:relative;z-index:2}
+.view{display:none;animation:fade .25s ease}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;border:1px solid #EEF3F0}
+h2{font-size:17px;font-weight:600;margin-bottom:4px}
+.sub{font-size:13px;color:var(--muted);line-height:1.5}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font:600 15px Poppins;cursor:pointer;transition:transform .1s,filter .2s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--forest);color:#fff}.btn.primary:hover{filter:brightness(1.1)}
+.btn.green{background:var(--green);color:#06210F}
+.btn.ghost{background:#fff;color:var(--forest);border:1.5px solid var(--forest)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn svg{width:20px;height:20px}
+.scan-hero{text-align:center;padding:26px 18px}
+.scan-btn{width:116px;height:116px;border-radius:50%;margin:18px auto 14px;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#2FD96B,var(--forest));color:#fff;box-shadow:0 12px 30px rgba(20,83,45,.35),0 0 0 10px var(--mint);cursor:pointer;position:relative}
+.scan-btn svg{width:46px;height:46px}
+.scan-btn:after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--green);animation:pulse 2.2s infinite;opacity:0}
+@keyframes pulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+.mini{font-size:12px;color:var(--muted)}
+.photo{position:relative;border-radius:16px;overflow:hidden;margin-top:12px;background:#000}
+.photo canvas{width:100%;display:block}
+.scanning:after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--green);box-shadow:0 0 18px 6px rgba(34,197,94,.6);animation:sweep 1.6s ease-in-out infinite}
+@keyframes sweep{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.steps{margin-top:12px;font-size:13px;color:var(--muted)}.steps div{padding:3px 0}.steps .ok{color:var(--safe)}
+.result-top{display:flex;align-items:center;gap:16px}
+.gauge{position:relative;width:128px;height:128px;flex:none}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.gauge .num b{font-size:34px;font-weight:700;line-height:1}.gauge .num small{display:block;font-size:11px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px}
+.pill.SAFE,.pill.LOW{background:#DCFCE7;color:#15803D}.pill.WARNING,.pill.MEDIUM{background:#FEF3C7;color:#B45309}
+.pill.DANGER,.pill.HIGH{background:#FEE2E2;color:#B91C1C}.pill.grey{background:#F1F5F3;color:var(--muted)}
+.summary{font-size:14px;font-weight:500;margin-top:8px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:11.5px;background:#F1F5F3;color:#374151;padding:5px 10px;border-radius:99px}
+.chip.hot{background:#FFEDD5;color:#C2410C;font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .2s}
+.tile:hover{border-color:var(--green)}
+.tile .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--mint);color:var(--forest);margin-bottom:8px}
+.tile .ico svg{width:19px;height:19px}.tile .ico.hot{background:#FFEDD5;color:#EA580C}
+.tile .k{font-size:11px;color:var(--muted)}.tile .v{font-size:14px;font-weight:600;margin-top:1px;line-height:1.3}
+.src{display:inline-block;margin-top:6px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;background:#EEF2FF;color:#4338CA}
+.src.assumed{background:#F3F4F6;color:#6B7280}.src.you{background:#DCFCE7;color:#15803D}
+.edit{font-size:10px;color:var(--muted);float:right;margin-top:7px}
+.chart{width:100%;height:auto;display:block;margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{background:var(--bg);border-radius:14px;padding:10px 12px}.stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--muted)}
+.note{font-size:11px;color:var(--muted);margin-top:10px;display:flex;gap:6px;line-height:1.4}
+details summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between}
+details summary:after{content:"+";color:var(--muted)}details[open] summary:after{content:"–"}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #F1F5F3;font-size:13px}
+.row:last-child{border:0}.row small{display:block;color:var(--muted);font-size:11.5px}.row b{color:var(--danger);white-space:nowrap}
+ul.todo{list-style:none}ul.todo li{display:flex;gap:10px;padding:8px 0;font-size:13.5px;line-height:1.45}
+ul.todo li:before{content:"";flex:none;width:20px;height:20px;border-radius:6px;background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314532D' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/13px no-repeat}
+.qlabel{font-size:12px;font-weight:600;color:#374151;margin:12px 0 6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1 1 0;min-width:64px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:500 12px Poppins;color:var(--text);cursor:pointer}
+.seg button.sel{border-color:var(--forest);background:var(--mint);color:var(--forest);font-weight:600}.seg button .g{display:block;font-size:9.5px;color:var(--muted);font-weight:500}
+.voice{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 12.5px Poppins;color:var(--forest);background:var(--mint);border:0;padding:7px 12px;border-radius:99px;cursor:pointer}
+.voice svg{width:15px;height:15px}
+/* guard */
+.big-gauge{position:relative;width:230px;height:190px;margin:6px auto 0}
+.big-gauge svg{width:100%;height:100%}
+.big-gauge .center{position:absolute;left:0;right:0;top:62px;text-align:center}
+.big-gauge .center b{font-size:52px;font-weight:700;line-height:1}.big-gauge .center b small{font-size:18px;font-weight:600;margin-left:3px}
+.big-gauge .center div{font-size:11.5px;color:var(--muted);margin:4px 40px 8px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 14px}
+.trio>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.trio b{display:block;font-size:16px}.trio span{font-size:11px;color:var(--muted)}
+.banner{display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px;background:#ECFDF3;border:1px solid #BBF7D0}
+.banner .bi{width:40px;height:40px;border-radius:12px;background:var(--safe);color:#fff;display:grid;place-items:center;flex:none}
+.banner .bi svg{width:22px;height:22px}.banner b{font-size:14px}.banner p{font-size:12px;color:var(--muted)}
+.banner.WARNING{background:#FFFBEB;border-color:#FDE68A}.banner.WARNING .bi{background:var(--warn)}
+.banner.DANGER{background:#FEF2F2;border-color:#FECACA}.banner.DANGER .bi{background:var(--danger)}
+.devs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dev{border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;transition:all .3s}
+.dev svg{width:24px;height:24px;color:var(--muted)}.dev b{display:block;font-size:12.5px;margin-top:4px}.dev span{font-size:11px;font-weight:700}
+.dev.on{border-color:#BBF7D0;background:#F0FDF4}.dev.on svg{color:var(--safe)}.dev.on span{color:var(--safe)}
+.dev.off span{color:var(--muted)}.dev.alert{border-color:#FECACA;background:#FEF2F2}.dev.alert svg,.dev.alert span{color:var(--danger)}
+.countdown{text-align:center;font-size:13px;color:var(--muted);margin:14px 0 10px}.countdown b{font-size:22px;color:var(--text);display:block}
+.timeline{margin-top:6px}.timeline div{display:flex;gap:10px;font-size:12.5px;padding:7px 0;border-left:2px solid var(--line);padding-left:12px;position:relative}
+.timeline div:before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.timeline time{color:var(--muted);min-width:58px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;background:#fff}
+.opt.sel{border-color:var(--forest);background:var(--mint);color:var(--forest);font-weight:600}
+.feat{display:flex;gap:12px;padding:9px 0;font-size:13px;line-height:1.45}.feat .ico{width:36px;height:36px;border-radius:11px;background:var(--mint);color:var(--forest);display:grid;place-items:center;flex:none}.feat svg{width:19px;height:19px}.feat b{display:block;font-size:13.5px}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:13.5px}
+.tg{width:46px;height:27px;border-radius:99px;background:#D1D5DB;position:relative;cursor:pointer;transition:background .2s;flex:none}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg.on{background:var(--green)}.tg.on:after{left:22px}
+/* forms */
+label{display:block;font-size:12.5px;font-weight:500;color:#374151;margin:12px 0 6px}
+input,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px;font:15px Poppins;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--green)}
+.msg{font-size:13px;margin-top:10px;line-height:1.5}.msg.err{color:var(--danger)}.msg.ok{color:var(--safe)}
+.code{font:600 22px ui-monospace,monospace;letter-spacing:2px;background:var(--bg);border-radius:12px;padding:12px;text-align:center;margin:10px 0}
+.parts{font-size:13px}.parts div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+input[type=range]{padding:0;border:0;accent-color:var(--forest)}
+/* nav */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #EEF3F0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -6px 20px rgba(11,31,22,.05)}
+nav button{border:0;background:none;font:500 11px Poppins;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:14px;cursor:pointer}
+nav button svg{width:22px;height:22px}nav button.on{background:var(--forest);color:#fff}
+nav .badge{position:absolute;margin:-2px 0 0 22px;width:8px;height:8px;border-radius:50%;background:var(--danger);display:none}
+/* sheet + alarm */
+.sheet-bg{position:fixed;inset:0;background:rgba(11,31,22,.45);display:none;z-index:40;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet .opt{text-align:left;padding:13px 14px;margin-top:8px}
+.alarm{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#F87171,#991B1B);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;animation:flash 1s infinite}
+.alarm.on{display:flex}
+@keyframes flash{50%{background:radial-gradient(circle at 50% 30%,#EF4444,#7F1D1D)}}
+.alarm h3{font-size:30px;font-weight:800;letter-spacing:1px}.alarm .ppm{font-size:64px;font-weight:800;line-height:1;margin:16px 0 4px}
+.alarm ol{text-align:left;margin:18px auto;max-width:320px;font-size:15px;line-height:1.7}
+.alarm .btn{max-width:340px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;z-index:70;display:none}
+.hide{display:none!important}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 16px 20px;line-height:1.6}
+@media (min-width:600px){body{background:#E9F1EC}.app{background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.08)}}
 </style>
 </head>
 <body>
+<div class="app">
 <header>
-  <div class="brand"><div class="logo">🔥</div>
-    <div><h1>SafeSigri</h1><p class="tag">Angithi jalaayein, par surakshit soyein · Stay warm, wake up safe</p></div>
-  </div>
+  <div class="brand"><img src="logo-white.png" alt="SafeSigri logo">
+    <div><h1>Safe<span>Sigri</span></h1><div class="tag">DETECT • ALERT • PROTECT</div></div>
+    <div class="online"><i class="dot"></i><span id="netState">Online</span></div></div>
+  <div class="hello" id="hello">Stay warm, wake up safe<b>Is your room safe tonight?</b></div>
 </header>
 
 <main>
-  <nav>
-    <button data-tab="check" class="on">1 · Room check</button>
-    <button data-tab="timer">2 · Safety timer</button>
-    <button data-tab="family">3 · Family</button>
-  </nav>
+<!-- ============ SCAN ============ -->
+<section class="view on" id="v-scan">
+  <div class="card scan-hero" id="scanHero">
+    <h2>Scan your room</h2>
+    <p class="sub">Point the camera at the angithi, heater or stove and the bed. The AI finds the fire source, who sleeps there and how fast carbon monoxide could build up.</p>
+    <div class="scan-btn" id="scanBtn" role="button" aria-label="Scan room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+    <div class="mini">Tap to take a photo or choose one</div>
+    <input type="file" id="file" accept="image/*" capture="environment" hidden>
+  </div>
 
-  <!-- ROOM CHECK -->
-  <section id="tab-check">
+  <div class="card hide" id="photoCard">
+    <div class="photo" id="photoWrap"><canvas id="cv"></canvas></div>
+    <div class="steps" id="steps"></div>
+    <div class="msg err" id="scanErr"></div>
+  </div>
+
+  <div id="result" class="hide">
     <div class="card">
-      <h2>Is your room safe to sleep in tonight?</h2>
-      <div class="drop" id="drop">📷 Tap to take or choose a photo of the room<br><small>Show the angithi / heater / geyser and the window</small></div>
-      <input type="file" id="photo" accept="image/*" capture="environment" class="hidden">
-      <div class="canvas-wrap" id="canvasWrap"><canvas id="canvas"></canvas></div>
-      <div class="toggles">
-        <label><input type="checkbox" id="qFire"> A fire, angithi, coal or gas heater is burning</label>
-        <label><input type="checkbox" id="qClosed"> Window and door are closed</label>
-        <label><input type="checkbox" id="qSleep"> Someone will sleep in this room</label>
+      <div class="result-top">
+        <div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#EEF3F0" stroke-width="12"/><circle id="ring" cx="60" cy="60" r="50" fill="none" stroke="#16A34A" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset 1s ease"/></svg>
+          <div class="num"><div><b id="score">0</b><small>risk / 100</small></div></div></div>
+        <div><span class="pill" id="level">LOW</span><div class="summary" id="summary"></div>
+          <div class="mini" id="wx"></div>
+          <button class="voice hide" id="voiceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Hindi voice warning</button></div>
       </div>
-      <button class="btn" id="analyzeBtn">Check my room</button>
-      <div class="err" id="analyzeErr"></div>
     </div>
 
-    <div class="card result" id="result">
-      <div class="gauge">
-        <svg width="120" height="120" viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="50" fill="none" stroke="#3a2e25" stroke-width="12"/>
-          <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#ff7a1a" stroke-width="12" stroke-linecap="round"
-                  stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
-          <text id="scoreTxt" x="60" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="#f6efe8">0</text>
-          <text x="60" y="86" text-anchor="middle" font-size="11" fill="#bfae9f">/ 100</text>
-        </svg>
-        <div>
-          <div class="level" id="levelTxt">-</div>
-          <div id="weatherTxt" class="note"></div>
-          <button class="btn alt" id="playBtn" style="margin-top:8px;padding:9px">🔊 Play voice warning</button>
-        </div>
-      </div>
-      <table class="bd" id="breakdown"></table>
-      <h2 style="margin-top:16px">Do this now</h2>
-      <ul class="actions" id="actions"></ul>
-      <div class="chips" id="chips"></div>
-      <button class="btn" id="goTimer">Start safety timer →</button>
-      <p class="note">⚠️ SafeSigri is not a carbon-monoxide detector. Always ventilate and use a CO alarm. Emergency: 112.</p>
-    </div>
-  </section>
+    <div class="card" id="confirmCard"><h2>Quick check</h2><p class="sub">A photo can't show if window glass is open or how big the room is. The AI guessed, so tap to correct it.</p>
+      <div class="qlabel">Window / door</div><div class="seg" id="segVent"></div>
+      <div class="qlabel">Room size</div><div class="seg" id="segRoom"></div></div>
 
-  <!-- SAFETY TIMER -->
-  <section id="tab-timer" class="hidden">
-    <div class="card" id="timerSetup">
-      <h2>Safety timer</h2>
-      <p class="tag">If you don't tap "I'm safe" in time, your family gets an alert email in English, Hindi and Telugu.</p>
-      <label>Check in after</label>
-      <select id="minutes">
-        <option value="1">1 minute (demo)</option>
-        <option value="15">15 minutes</option>
-        <option value="30" selected>30 minutes</option>
-        <option value="60">1 hour</option>
-        <option value="120">2 hours</option>
-        <option value="480">8 hours (overnight)</option>
-      </select>
-      <button class="btn" id="startBtn">Start timer</button>
-      <div class="err" id="timerErr"></div>
-    </div>
-    <div class="card hidden" id="timerRun">
-      <div style="text-align:center"><span class="status-pill s-ACTIVE" id="pill">ACTIVE</span></div>
-      <div class="big-time" id="countdown">--:--</div>
-      <button class="btn safe" id="safeBtn">✅ I'm safe</button>
-      <div class="warn hidden" id="overdue" style="margin-top:12px">⏰ Time is up! Tap "I'm safe" now - otherwise your family will be alerted.</div>
-      <ul class="timeline" id="timeline"></ul>
-      <button class="btn alt" id="shareBtn">🔗 Copy family status link</button>
-      <button class="btn alt" id="newTimerBtn">Start a new timer</button>
-    </div>
-  </section>
+    <div class="card"><h2>What the AI found</h2><p class="sub" style="margin-bottom:12px">Tap anything that's wrong and the score updates.</p>
+      <div class="tiles" id="tiles"></div>
+      <div class="chips" id="seen"></div>
+      <details style="margin-top:12px"><summary style="font-size:13px">Everything the AI saw</summary><div class="chips" id="allLabels"></div></details></div>
 
-  <!-- FAMILY -->
-  <section id="tab-family" class="hidden">
-    <div class="card">
-      <h2>Who should we alert?</h2>
-      <label>Your name</label><input id="name" placeholder="e.g. Ramesh">
-      <label>City</label>
-      <select id="city">
-        <option value="Delhi|28.61|77.21">Delhi</option>
-        <option value="Lucknow|26.85|80.95">Lucknow</option>
-        <option value="Jaipur|26.91|75.79">Jaipur</option>
-        <option value="Patna|25.59|85.14">Patna</option>
-        <option value="Chandigarh|30.73|76.78">Chandigarh</option>
-        <option value="Shimla|31.10|77.17">Shimla</option>
-        <option value="Srinagar|34.08|74.80">Srinagar</option>
-        <option value="Kolkata|22.57|88.36">Kolkata</option>
-        <option value="Mumbai|19.08|72.88">Mumbai</option>
-        <option value="Bengaluru|12.97|77.59">Bengaluru</option>
-        <option value="Chennai|13.08|80.27">Chennai</option>
-        <option value="Hyderabad|17.39|78.49">Hyderabad</option>
-      </select>
-      <label>Family email 1</label><input id="c1" type="email" placeholder="family@example.com">
-      <label>Family email 2 (optional)</label><input id="c2" type="email">
-      <button class="btn" id="saveBtn">Save family contacts</button>
-      <div class="note" id="saveMsg"></div>
-      <div class="err" id="saveErr"></div>
+    <div class="card"><h2>Carbon monoxide forecast</h2><p class="sub">If you sleep in this room tonight as it is</p>
+      <svg class="chart" id="chart" viewBox="0 0 340 170"></svg>
+      <div class="stats"><div class="stat"><b id="ppm1">–</b><span>CO after 1 hour</span></div><div class="stat"><b id="tDanger">–</b><span id="tDangerL">reaches danger (50 ppm)</span></div></div>
+      <div class="note">ⓘ <span id="coNote"></span></div></div>
+
+    <div class="card"><details id="why"><summary>Why this score</summary><div id="breakdown" style="margin-top:8px"></div></details></div>
+    <div class="card"><h2>Do this now</h2><ul class="todo" id="actions"></ul></div>
+    <button class="btn primary" id="toGuard" style="margin-bottom:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Turn on Night Guard</button>
+    <button class="btn ghost" id="rescan" style="margin-bottom:14px">Scan another room</button>
+  </div>
+</section>
+
+<!-- ============ GUARD ============ -->
+<section class="view" id="v-guard">
+  <div id="guardSetup">
+    <div class="card"><h2>Night Guard</h2><p class="sub">Keep this on while you sleep in a room with a fire or heater.</p>
+      <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div><b>Live CO watch</b>From the SafeSigri sensor, or the AI forecast for your room</div></div>
+      <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div><b>Autopilot at 50 ppm</b>Switches the heater plug OFF, the exhaust fan ON, and sounds a loud alarm</div></div>
+      <div class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><div><b>Family alert</b>Emails family in English, हिन्दी and తెలుగు if you don't check in</div></div>
     </div>
-  </section>
+    <div class="card"><h2>Check in after</h2>
+      <div class="opts" id="durOpts"><div class="opt sel" data-m="1">1 min ⚡</div><div class="opt" data-m="30">30 min</div><div class="opt" data-m="60">1 hour</div><div class="opt" data-m="120">2 hours</div><div class="opt" data-m="240">4 hours</div><div class="opt" data-m="480">8 hours</div></div>
+      <div class="switch"><div><b style="font-size:13.5px">Demo mode</b><div class="mini">Fast-forward the CO forecast (1 min = 1 hour)</div></div><div class="tg on" id="demoTg"></div></div>
+      <div class="msg" id="guardInfo"></div>
+      <button class="btn primary" id="startGuard" style="margin-top:8px">Start Night Guard</button>
+      <div class="msg err" id="guardErr"></div></div>
+  </div>
+
+  <div id="guardLive" class="hide">
+    <div class="card" style="padding-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Bedroom</h2><span class="pill grey" id="gState">ACTIVE</span></div>
+      <div class="big-gauge"><svg viewBox="0 0 230 190"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22C55E"/><stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#EF4444"/></linearGradient></defs>
+        <path d="M30 160 A95 95 0 1 1 200 160" fill="none" stroke="#EEF3F0" stroke-width="16" stroke-linecap="round"/>
+        <path id="arc" d="M30 160 A95 95 0 1 1 200 160" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="472" stroke-dashoffset="472" style="transition:stroke-dashoffset .8s"/></svg>
+        <div class="center"><b id="ppmNow">0<small>ppm</small></b><div id="ppmSrc">Carbon monoxide · estimate</div><span class="pill SAFE" id="ppmLvl">Safe</span></div></div>
+    </div>
+    <div class="trio"><div><b id="tTemp">–</b><span id="tTempL">Temp</span></div><div><b id="tHum">–</b><span>Humidity</span></div><div><b id="tDev">–</b><span>Sensor</span></div></div>
+    <div class="banner" id="banner"><div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg></div><div><b id="bTitle">Your room is safe</b><p id="bText">CO levels are normal.</p></div></div>
+    <div class="card" style="margin-top:14px"><h2>Autopilot devices</h2><p class="sub" style="margin-bottom:10px">Acts on its own at 50 ppm</p>
+      <div class="devs">
+        <div class="dev on" id="dHeater"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8v8M12 8v8M16 8v8"/></svg><b>Heater plug</b><span>ON</span></div>
+        <div class="dev off" id="dFan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 3 2 1 4l-3 3M14 12c4 0 7 1 7 4 0 2-2 3-4 1l-3-3M12 14c0 4-1 7-4 7-2 0-3-2-1-4l3-3M10 12c-4 0-7-1-7-4 0-2 2-3 4-1l3 3"/></svg><b>Exhaust fan</b><span>OFF</span></div>
+        <div class="dev off" id="dAlarm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><b>Alarm</b><span>OFF</span></div></div></div>
+    <div class="card"><div class="countdown" id="countdown"></div>
+      <button class="btn green" id="safeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>I'm safe</button>
+      <button class="btn ghost" id="shareBtn" style="margin-top:10px">Share live status with family</button>
+      <h2 style="margin-top:18px;font-size:15px">Timeline</h2><div class="timeline" id="timeline"></div>
+      <button class="btn ghost" id="newGuard" style="margin-top:14px">Start a new Night Guard</button></div>
+  </div>
+</section>
+
+<!-- ============ FAMILY ============ -->
+<section class="view" id="v-family">
+  <div class="card"><h2>Who should we alert?</h2><p class="sub">If you don't check in, or CO reaches danger, these people get an email in English, हिन्दी and తెలుగు.</p>
+    <label>Your name</label><input id="name" placeholder="e.g. Phanindra" maxlength="60">
+    <label>City</label><select id="city"></select>
+    <label>Family email 1</label><input id="email1" type="email" placeholder="family@example.com">
+    <label>Family email 2 (optional)</label><input id="email2" type="email" placeholder="optional">
+    <details style="margin-top:14px"><summary style="font-size:13.5px">Smart plugs (optional)</summary>
+      <p class="sub" style="margin-top:8px">Paste webhook links from your smart-plug app (IFTTT, Home Assistant, SmartThings…). Autopilot calls them at 50 ppm. Leave empty to simulate.</p>
+      <label>Heater plug: turn OFF (https link)</label><input id="hookHeater" placeholder="https://…">
+      <label>Exhaust fan plug: turn ON (https link)</label><input id="hookFan" placeholder="https://…"></details>
+    <button class="btn primary" id="saveFamily" style="margin-top:16px">Save family contacts</button>
+    <div class="msg" id="famMsg"></div></div>
+</section>
+
+<!-- ============ DEVICE ============ -->
+<section class="view" id="v-device">
+  <div class="card"><h2>SafeSigri Sensor Kit</h2><p class="sub">A camera can't see carbon monoxide or measure room temperature, so add a ₹700 sensor for real readings. It reports every 10 seconds, and its relay cuts the heater by itself at 50 ppm.</p>
+    <div class="parts" style="margin-top:12px"><div><span>ESP32 Wi-Fi board</span><b>₹350</b></div><div><span>MQ-7 carbon monoxide sensor</span><b>₹150</b></div><div><span>DHT22 temperature + humidity</span><b>₹130</b></div><div><span>5 V relay (heater plug)</span><b>₹70</b></div></div>
+    <label>Your device code (put it in the firmware)</label><div class="code" id="devCode">save family first</div>
+    <p class="mini">Firmware: <b>hardware/safesigri_sensor.ino</b> in the GitHub repo</p></div>
+  <div class="card"><h2>Sensor simulator</h2><p class="sub">No kit yet? Send a reading exactly like the real sensor does, to see Autopilot react.</p>
+    <label>CO reading: <b id="simV">8</b> ppm</label><input type="range" id="simPpm" min="0" max="150" value="8">
+    <label>Room temperature: <b id="simTV">24</b> °C</label><input type="range" id="simT" min="5" max="40" value="24">
+    <button class="btn primary" id="simSend" style="margin-top:14px">Send reading</button><div class="msg" id="simMsg"></div></div>
+</section>
 </main>
-<footer>Built on AWS · Rekognition · Polly · Translate · Lambda · API Gateway · DynamoDB · SNS · EventBridge · Amplify<br>Team Hykers · AWS Winter Hacks 2026</footer>
+<footer>Built on AWS · Rekognition · Polly · Lambda · API Gateway · DynamoDB · SNS · EventBridge · Amplify<br>SafeSigri estimates risk and is not a certified CO detector. Emergency: 112<br>Team Hykers · AWS Winter Hacks 2026</footer>
+</div>
+
+<nav id="nav">
+  <button class="on" data-v="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>Scan</button>
+  <button data-v="guard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Guard<i class="badge" id="guardBadge"></i></button>
+  <button data-v="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Family</button>
+  <button data-v="device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg>Device</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet"><h2 id="sheetT"></h2><div id="sheetOpts"></div></div></div>
+<div class="alarm" id="alarm"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="#fff" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>
+  <h3>WAKE UP · CO DANGER</h3><div class="ppm" id="alarmPpm">0</div><div>ppm carbon monoxide</div>
+  <ol><li>Open the window and door now</li><li>Go outside into fresh air</li><li>Put out the angithi / heater</li><li>Headache or dizziness? Call 112</li></ol>
+  <button class="btn" style="background:#fff;color:#991B1B" id="ackBtn">I'm awake and safe</button>
+  <a class="btn" style="background:rgba(0,0,0,.25);color:#fff;text-decoration:none" href="tel:112">Call 112</a></div>
+<div class="toast" id="toast"></div>
 
 <script>
 const CFG = window.SAFESIGRI_CONFIG || {};
-const $ = (id) => document.getElementById(id);
-const store = {  // localStorage can be unavailable; fall back to memory
-  mem: {},
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return this.mem[k] || null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { this.mem[k] = v; } }
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return JSON.parse(localStorage.getItem("ss_"+k))}catch(e){return null}}, set(k,v){try{localStorage.setItem("ss_"+k,JSON.stringify(v))}catch(e){}}};
+const CITIES = {"Hyderabad":[17.385,78.487],"Delhi":[28.614,77.209],"Lucknow":[26.847,80.947],"Jaipur":[26.912,75.787],"Chandigarh":[30.733,76.779],"Srinagar":[34.084,74.797],"Shimla":[31.105,77.173],"Dehradun":[30.317,78.032],"Patna":[25.594,85.138],"Kolkata":[22.573,88.364],"Mumbai":[19.076,72.878],"Bengaluru":[12.972,77.595],"Chennai":[13.083,80.271],"Bhopal":[23.26,77.413],"Varanasi":[25.318,82.974]};
+const FUEL = {coal:["Coal / angithi","🔥"],wood:["Open fire / wood","🔥"],kerosene:["Kerosene heater","🛢️"],gas:["Gas heater / stove","🔥"],heater:["Room heater","♨️"],candle:["Candle / diya","🕯️"],electric:["Electric heater","⚡"],none:["No fire source","✓"]};
+const SLEEP = {asleep:"Person asleep now",bed:"Bed here · no one asleep",none:"No bed, no sleeper"};
+const VENT = {closed:"Closed",slightly_open:"Slightly open",open:"Open",outdoor:"Open air (outdoors)"};
+const ROOM = {tiny:"Very small (~10 m³)",small:"Small (~20 m³)",medium:"Medium (~35 m³)",large:"Large / hall (~80 m³)",outdoor:"Outdoors"};
+const ICONS = {fire:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/>',bed:'<path d="M2 18V6M2 14h20v4M22 14v-3a3 3 0 0 0-3-3h-8v6M6 11h.01"/>',wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',home:'<path d="M3 10.5 12 3l9 7.5V21H3z"/>',check:'<path d="M5 12l5 5L20 7"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>'};
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+let scan = store.get("scan"), overrides = {}, img = null, boxes = [], audioB64 = null, pollT = null, hist = [], alarmCtx = null, alarmOsc = null, acked = false, minutes = 1, demo = true;
+
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+async function api(url, body){
+  if(!url || url.includes("REPLACE_ME")) throw new Error("API URL missing in config.js");
+  const r = await fetch(url, body ? {method:"POST", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(body)} : {});
+  let d = await r.json(); if (d && typeof d.body === "string") { try{ d = JSON.parse(d.body) }catch(e){} }
+  if (!r.ok || d.error) throw new Error(d.error || ("HTTP "+r.status)); return d;
+}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo({top:0,behavior:"smooth"});
+  const h={scan:["Stay warm, wake up safe","Is your room safe tonight?"],guard:["While you sleep","Night Guard"],family:["Your safety circle","Family alerts"],device:["Real readings","Sensor kit"]}[v];
+  $("hello").innerHTML=`${h[0]}<b>${h[1]}</b>`; if(v==="guard") renderGuardInfo(); if(v==="device") renderDevice();}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+addEventListener("online",()=>$("netState").textContent="Online");addEventListener("offline",()=>$("netState").textContent="Offline");
+
+/* ---------- SCAN ---------- */
+$("scanBtn").onclick=()=>$("file").click(); $("rescan").onclick=()=>{$("result").classList.add("hide");$("photoCard").classList.add("hide");$("scanHero").classList.remove("hide");$("file").value="";$("file").click()};
+$("file").onchange=async e=>{const f=e.target.files[0]; if(!f) return; overrides={}; await loadImage(f); runScan(true)};
+function loadImage(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{img=im;boxes=[];draw();res()};im.src=r.result};r.readAsDataURL(f)})}
+function draw(){const c=$("cv"),s=Math.min(1,1280/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
+  x.lineWidth=Math.max(3,c.width/220);const fs=Math.round(Math.max(14,c.width/42));x.font=`600 ${fs}px Poppins`;let lastY=-99;
+  boxes.forEach(b=>{const X=b.box.Left*c.width,Y=b.box.Top*c.height,W=b.box.Width*c.width,H=b.box.Height*c.height,col=b.hazard?"#F97316":"#22C55E";x.strokeStyle=col;x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,8):x.rect(X,Y,W,H);x.stroke();
+    const t=`${b.label} ${Math.round(b.confidence)}%`,tw=x.measureText(t).width+12,th=fs+8;let ty=Y-th<0?Y:Y-th;x.fillStyle=col;x.fillRect(X,ty,tw,th);x.fillStyle="#fff";x.fillText(t,X+6,ty+th-7)})}
+function jpeg(){const c=document.createElement("canvas"),s=Math.min(1,1280/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);jpeg.w=c.width;jpeg.h=c.height;return c.toDataURL("image/jpeg",.85).split(",")[1]}
+function cityLL(){const c=store.get("city")||"Hyderabad";return CITIES[c]||CITIES.Hyderabad}
+async function runScan(fresh){
+  $("scanHero").classList.add("hide");$("photoCard").classList.remove("hide");$("scanErr").textContent="";
+  const steps=["Looking for fire, coal or heaters","Checking for a bed and sleeper","Reading tonight's weather","Forecasting carbon monoxide"];
+  if(fresh){$("result").classList.add("hide");$("photoWrap").classList.add("scanning");$("steps").innerHTML=steps.map((s,i)=>`<div id="st${i}">○ ${s}</div>`).join("");
+    steps.forEach((s,i)=>setTimeout(()=>{const e=$("st"+i);if(e){e.className="ok";e.textContent="✓ "+s}},500+i*450));}
+  const [lat,lon]=cityLL();
+  try{
+    const body=fresh?{image:jpeg(),imgW:jpeg.w,imgH:jpeg.h,lat,lon,voice:true,overrides}:{labels:scan.labels,lat,lon,voice:false,overrides};
+    const d=await api(CFG.ANALYZE_URL,body);
+    if(fresh){boxes=d.boxes||[];audioB64=d.audio||null;draw();} else {d.boxes=scan.boxes;}
+    scan=d;store.set("scan",{labels:d.labels,co:d.co,riskLevel:d.riskLevel,score:d.score,boxes:d.boxes});
+    render(d);
+  }catch(err){$("scanErr").textContent="Couldn't check the room: "+err.message}
+  finally{$("photoWrap").classList.remove("scanning");$("steps").innerHTML=""}
+}
+function render(d){
+  $("result").classList.remove("hide");
+  const col={LOW:"#16A34A",MEDIUM:"#F59E0B",HIGH:"#EF4444"}[d.riskLevel];
+  $("ring").style.stroke=col;$("ring").style.strokeDashoffset=314-314*d.score/100;
+  let n=0;const tgt=d.score,iv=setInterval(()=>{n=Math.min(tgt,n+Math.ceil(tgt/25)||1);$("score").textContent=n;if(n>=tgt)clearInterval(iv)},30);
+  $("level").className="pill "+d.riskLevel;$("level").textContent={LOW:"Low risk",MEDIUM:"Medium risk",HIGH:"High risk"}[d.riskLevel];
+  const D=d.detected,f=FUEL[D.fuel.value][0];
+  $("summary").textContent=D.ventilation.value==="outdoor"?"Open air - carbon monoxide can't build up here.":D.fuel.value==="none"?"No fire or fuel burning - safe from CO right now.":`${f} · window ${VENT[D.ventilation.value].toLowerCase()}${D.sleeping.value==="asleep"?" · someone is asleep":D.sleeping.value==="bed"?" · bed in room":""}`;
+  $("wx").textContent=d.weather&&d.weather.tempC!=null?`🌡️ ${store.get("city")||"Hyderabad"} outside: ${d.weather.tempC} °C`:"";
+  $("voiceBtn").classList.toggle("hide",!audioB64);
+  const T=[["fuel","Fire source",ICONS.fire,FUEL[D.fuel.value][0],D.fuel],["sleeping","Sleeping",ICONS.bed,SLEEP[D.sleeping.value]||"No bed, no sleeper",D.sleeping],
+    ...(D.ventilation.value==="outdoor"
+      ?[["ventilation","Setting",ICONS.wind,"Outdoors · open air",D.ventilation],["roomSize","Space",ICONS.home,"Open area",D.roomSize]]
+      :[["ventilation","Ventilation",ICONS.wind,{closed:"Window & door closed",slightly_open:"Window slightly open",open:"Window open"}[D.ventilation.value]||VENT[D.ventilation.value],D.ventilation],
+        ["roomSize","Room size",ICONS.home,ROOM[D.roomSize.value],D.roomSize]])];
+  $("tiles").innerHTML=T.map(([k,lab,ic,val,o])=>{const hot=k==="fuel"&&o.value!=="none"&&o.value!=="electric";const tag=o.source==="ai"?"AI · "+(o.evidence.match(/\d+(\.\d)?%/)||["seen"])[0]:o.source==="you"?"You":"Assumed";
+    return `<div class="tile" data-k="${k}" title="${o.evidence}"><div class="ico ${hot?"hot":""}">${svg(ic)}</div><div class="k">${lab}</div><div class="v">${val}</div><span class="src ${o.source}">${tag}</span><span class="edit">edit ›</span></div>`}).join("");
+  document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>openSheet(t.dataset.k));
+  const out=D.ventilation.value==="outdoor";$("confirmCard").classList.toggle("hide",out);
+  const seg=(id,key,opts)=>{const cur=D[key];$(id).innerHTML=opts.map(([v,n])=>`<button class="${cur.value===v?"sel":""}" data-v="${v}">${n}${cur.value===v&&cur.source!=="you"?'<span class="g">AI guess</span>':""}</button>`).join("");
+    $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.v===cur.value&&cur.source==="you")return;overrides[key]=b.dataset.v;runScan(false)})};
+  seg("segVent","ventilation",[["closed","Closed"],["slightly_open","Slightly open"],["open","Open"]]);
+  seg("segRoom","roomSize",[["tiny","Very small"],["small","Small"],["medium","Medium"],["large","Large"]]);
+  $("seen").innerHTML=(d.seen||[]).map(s=>`<span class="chip ${/Fire|Flame|Coal|Charcoal|Heater|Stove|Fireplace|Candle|Smoke|Grill|Ember/.test(s)?"hot":""}">${s}</span>`).join("");
+  $("allLabels").innerHTML=Object.entries(d.labels||{}).filter(([k])=>!k.startsWith("_")).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="chip">${k} ${Math.round(v)}%</span>`).join("");
+  chart(d.co);
+  $("ppm1").textContent=Math.round(d.co.ppm1h)+" ppm";
+  const md=d.co.minutesToDanger;$("tDanger").textContent=md==null?"Never":md<60?Math.max(1,Math.round(md))+" min":(md/60).toFixed(1)+" h";
+  $("tDangerL").textContent=md==null?"stays below danger (50 ppm)":"until danger (50 ppm)";
+  $("coNote").textContent=`After 8 h: ~${Math.round(d.co.ppm8h)} ppm, ${d.co.symptoms8h.toLowerCase()}. ${d.co.note}`;
+  $("breakdown").innerHTML=d.breakdown.map(b=>`<div class="row"><div>${b.factor}<small>${b.detail} · ${b.source}</small></div><b>+${b.points}</b></div>`).join("")||'<div class="row">No risk factors found</div>';
+  $("actions").innerHTML=d.actions.map(a=>`<li>${a}</li>`).join("");
+}
+function chart(co){
+  const W=340,H=170,L=34,R=8,T=10,B=24,f=co.forecast,y=p=>T+(H-T-B)*(1-Math.log10(p+1)/Math.log10(Math.max(120,co.ppm8h*1.4)+1)),x=h=>L+(W-L-R)*h/8;
+  const band=(a,b,c)=>`<rect x="${L}" y="${y(b)}" width="${W-L-R}" height="${y(a)-y(b)}" fill="${c}"/>`;
+  const top=Math.max(120,co.ppm8h*1.4);
+  let s=band(0,9,"#F0FDF4")+band(9,35,"#FFFBEB")+band(35,top,"#FEF2F2");
+  [[35,"#F59E0B","35"],[50,"#EF4444","50"]].forEach(([v,c,t])=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="4 4"/><text x="${L-5}" y="${y(v)+(v===35?11:-2)}" font-size="10" text-anchor="end" fill="${c}">${t}</text>`);
+  [0,2,4,6,8].forEach(h=>s+=`<text x="${x(h)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#6B7280">${h}h</text>`);
+  const pts=f.map(p=>`${x(p.h).toFixed(1)},${y(p.ppm).toFixed(1)}`).join(" ");
+  const c=co.ppm8h>=50?"#EF4444":co.ppm8h>=10?"#F59E0B":"#16A34A";
+  s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(8)},${y(0)}" fill="${c}" opacity=".15"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=`<text x="${L-5}" y="${y(0)+4}" font-size="10" text-anchor="end" fill="#6B7280">0</text><text x="${W-R}" y="${y(co.ppm8h)-6}" font-size="11" font-weight="600" text-anchor="end" fill="${c}">${Math.round(co.ppm8h)} ppm</text>`;
+  $("chart").innerHTML=s;
+}
+function openSheet(k){
+  const o={fuel:[["Fire source",Object.entries(FUEL).map(([v,[n,e]])=>[v,e+"  "+n])]],sleeping:[["Who sleeps in this room?",[["asleep","😴  Someone is asleep here now"],["bed","🛏️  Bed here - someone will sleep tonight"],["none","✓  No one sleeps here"]]]],
+    ventilation:[["Where is it? / Ventilation",[["closed","Indoors · window & door closed"],["slightly_open","Indoors · window slightly open"],["open","Indoors · window open"],["outdoor","Outdoors · open air"]]]],roomSize:[["Room size",[["small","Small (bathroom, kitchen ~20 m³)"],["medium","Medium (bedroom ~35 m³)"],["large","Large (hall, classroom ~80 m³)"],["outdoor","Outdoors / open area"]]]]}[k][0];
+  $("sheetT").textContent=o[0];const cur=scan.detected[k].value;
+  $("sheetOpts").innerHTML=o[1].map(([v,n])=>`<div class="opt ${String(v)===String(cur)?"sel":""}" data-v='${JSON.stringify(v)}'>${n}</div>`).join("");
+  $("sheetBg").classList.add("on");
+  document.querySelectorAll("#sheetOpts .opt").forEach(e=>e.onclick=()=>{overrides[k]=JSON.parse(e.dataset.v);$("sheetBg").classList.remove("on");runScan(false)});
+}
+$("sheetBg").onclick=e=>{if(e.target.id==="sheetBg")$("sheetBg").classList.remove("on")};
+$("voiceBtn").onclick=()=>{if(audioB64)new Audio("data:audio/mp3;base64,"+audioB64).play()};
+$("toGuard").onclick=()=>show("guard");
+
+/* ---------- FAMILY ---------- */
+$("city").innerHTML=Object.keys(CITIES).map(c=>`<option>${c}</option>`).join("");
+$("name").value=store.get("name")||"";$("city").value=store.get("city")||"Hyderabad";const em=store.get("emails")||[];$("email1").value=em[0]||"";$("email2").value=em[1]||"";
+const hk=store.get("hooks")||{};$("hookHeater").value=hk.heaterOff||"";$("hookFan").value=hk.fanOn||"";
+$("saveFamily").onclick=async()=>{
+  const contacts=[$("email1").value.trim(),$("email2").value.trim()].filter(e=>e.includes("@"));
+  if(!contacts.length){$("famMsg").className="msg err";$("famMsg").textContent="Add at least one family email.";return}
+  const city=$("city").value,[lat,lon]=CITIES[city],hooks={heaterOff:$("hookHeater").value.trim(),fanOn:$("hookFan").value.trim()};
+  $("saveFamily").disabled=true;$("famMsg").className="msg";$("famMsg").textContent="Saving…";
+  try{const d=await api(CFG.SESSION_URL,{action:"saveUser",userId:store.get("userId"),name:$("name").value.trim()||"Friend",city,lat,lon,contacts,webhooks:hooks});
+    store.set("userId",d.userId);store.set("name",$("name").value.trim());store.set("city",city);store.set("emails",contacts);store.set("hooks",hooks);
+    $("famMsg").className="msg ok";$("famMsg").innerHTML=(d.contacts||[]).map(c=>c.status==="confirmed"?`✓ ${c.email} - already confirmed, alerts will arrive`:c.status==="pending"?`✉️ ${c.email} - open the AWS email and tap <b>Confirm subscription</b> once`:`⚠️ ${c.email} - couldn't subscribe, try again`).join("<br>");
+  }catch(err){$("famMsg").className="msg err";$("famMsg").textContent=err.message}finally{$("saveFamily").disabled=false}
 };
-let lastResult = null, audioB64 = null, session = null, tick = null, poll = null, alarmCtx = null;
 
-// ---------- tabs ----------
-function showTab(name) {
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
-  ["check", "timer", "family"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+/* ---------- GUARD ---------- */
+document.querySelectorAll("#durOpts .opt").forEach(o=>o.onclick=()=>{document.querySelectorAll("#durOpts .opt").forEach(x=>x.classList.remove("sel"));o.classList.add("sel");minutes=+o.dataset.m});
+$("demoTg").onclick=()=>{demo=!demo;$("demoTg").classList.toggle("on",demo)};
+function renderGuardInfo(){const s=store.get("scan");$("guardInfo").className="msg";
+  $("guardInfo").innerHTML=!store.get("userId")?'⚠️ Add family contacts first (Family tab).':s?`Using your last scan: <b>${s.riskLevel.toLowerCase()} risk</b>, CO forecast ${Math.round(s.co.ppm1h)} ppm after 1 h.`:"Tip: scan your room first so Night Guard can forecast CO."}
+$("startGuard").onclick=async()=>{
+  const s=store.get("scan"),m=s?s.co.model:{};$("guardErr").textContent="";$("startGuard").disabled=true;
+  try{const d=await api(CFG.SESSION_URL,{action:"startGuard",userId:store.get("userId"),minutes,riskLevel:s?s.riskLevel:"UNKNOWN",score:s?s.score:0,model:m,demo});
+    store.set("sessionId",d.sessionId);hist=[];acked=false;startPolling();}catch(err){$("guardErr").textContent=err.message}finally{$("startGuard").disabled=false}};
+$("newGuard").onclick=()=>{store.set("sessionId",null);stopPolling();$("guardLive").classList.add("hide");$("guardSetup").classList.remove("hide");renderGuardInfo()};
+$("safeBtn").onclick=async()=>{const sid=store.get("sessionId");if(!sid)return;try{await api(CFG.SESSION_URL,{action:"imSafe",sessionId:sid});stopAlarm();acked=true;toast("Checked in - family won't be alerted");poll()}catch(e){toast(e.message)}};
+$("ackBtn").onclick=()=>$("safeBtn").onclick();
+$("shareBtn").onclick=async()=>{const sid=store.get("sessionId"),u=location.href.replace(/[^/]*$/,"")+"status.html?id="+sid;
+  if(navigator.share){try{await navigator.share({title:"SafeSigri live status",text:"Follow my SafeSigri Night Guard tonight:",url:u});return}catch(e){}}
+  try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(e){prompt("Copy this link",u)}};
+function startPolling(){$("guardSetup").classList.add("hide");$("guardLive").classList.remove("hide");stopPolling();poll();pollT=setInterval(poll,4000)}
+function stopPolling(){clearInterval(pollT);pollT=null}
+async function poll(){const sid=store.get("sessionId");if(!sid)return;
+  try{const s=await api(CFG.SESSION_URL+"?id="+encodeURIComponent(sid));renderLive(s)}catch(e){console.warn(e)}}
+const hm=t=>new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+function renderLive(s){
+  const co=s.co||{ppm:0,level:"SAFE",source:"estimate"},p=co.ppm;
+  $("ppmNow").innerHTML=`${p<10?p.toFixed(1):Math.round(p)}<small>ppm</small>`;
+  $("arc").style.strokeDashoffset=472-472*Math.min(1,p/100);
+  $("ppmSrc").textContent="Carbon monoxide · "+(co.source==="sensor"?"live sensor":"AI estimate");
+  $("ppmLvl").className="pill "+co.level;$("ppmLvl").textContent={SAFE:"Safe",WARNING:"Warning",DANGER:"Danger"}[co.level];
+  const st=s.status;$("gState").textContent=st;$("gState").className="pill "+(st==="SAFE"?"SAFE":st==="ALERTED"?"DANGER":"grey");
+  const sen=s.sensor,fresh=sen&&s.now-sen.t<180;
+  $("tTemp").textContent=fresh&&sen.tempC!=null?sen.tempC+"°C":"–";$("tTempL").textContent=fresh?"Room temp":"Needs sensor";
+  $("tHum").textContent=fresh&&sen.humidity!=null?Math.round(sen.humidity)+"%":"–";$("tDev").textContent=fresh?"Online":"Not linked";
+  const ap=!!s.autopilotAt,lv=st==="SAFE"?"SAFE":ap?"DANGER":co.level;
+  $("banner").className="banner "+(lv==="SAFE"?"":lv);
+  $("banner").querySelector(".bi").innerHTML=svg(lv==="SAFE"?ICONS.check:ICONS.alert);
+  $("bTitle").textContent=st==="SAFE"?"You checked in - all good":ap?"Autopilot activated":lv==="WARNING"?"CO is rising":"Your room is safe";
+  $("bText").textContent=st==="SAFE"?"Night Guard is closed.":ap?"Heater cut, fan on, family alerted. Get fresh air now.":lv==="WARNING"?`Open a window now - danger at ${s.thresholds?s.thresholds.danger:50} ppm.`:"CO levels are normal. Breathing is safe.";
+  const dv=s.devices||{};setDev("dHeater",dv.heater==="OFF"?["off","OFF"]:["on","ON"]);setDev("dFan",dv.fan==="ON"?["on","ON"]:["off","OFF"]);setDev("dAlarm",ap&&st!=="SAFE"?["alert","RINGING"]:["off","OFF"]);
+  const left=s.deadline-s.now;$("countdown").innerHTML=st!=="ACTIVE"?(st==="ALERTED"?"<b>Family alerted</b>You missed the check-in":"<b>Checked in ✓</b>Night Guard closed"):left>0?`Check in within<b>${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</b>`:"<b>Time is up!</b>Tap I'm safe or family will be alerted";
+  $("safeBtn").classList.toggle("hide",st==="SAFE");
+  $("timeline").innerHTML=(s.timeline||[]).slice().reverse().map(e=>`<div><time>${hm(e.t)}</time><span>${e.event}</span></div>`).join("");
+  $("guardBadge").style.display=ap&&st!=="SAFE"?"block":"none";
+  if(ap&&st!=="SAFE"&&!acked){$("alarmPpm").textContent=Math.round(Math.max(p,s.autopilotPpm||0));startAlarm()}
+  if(st==="SAFE"){stopAlarm()}
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function setDev(id,[c,t]){const e=$(id);e.className="dev "+c;e.querySelector("span").textContent=t}
+function startAlarm(){if($("alarm").classList.contains("on"))return;$("alarm").classList.add("on");if(navigator.vibrate)navigator.vibrate([600,300,600,300,600]);
+  try{alarmCtx=alarmCtx||new (window.AudioContext||window.webkitAudioContext)();alarmOsc=alarmCtx.createOscillator();const g=alarmCtx.createGain();alarmOsc.type="square";g.gain.value=.18;alarmOsc.connect(g).connect(alarmCtx.destination);alarmOsc.start();
+    let hi=false;alarmOsc._t=setInterval(()=>{hi=!hi;alarmOsc.frequency.value=hi?1250:850},350)}catch(e){}
+  try{const u=new SpeechSynthesisUtterance("खतरा! कार्बन मोनोऑक्साइड बढ़ रहा है। खिड़की खोलिए और बाहर जाइए। Danger. Carbon monoxide is rising. Open the window and go outside.");u.lang="hi-IN";speechSynthesis.speak(u)}catch(e){}}
+function stopAlarm(){$("alarm").classList.remove("on");if(alarmOsc){clearInterval(alarmOsc._t);try{alarmOsc.stop()}catch(e){}alarmOsc=null}try{speechSynthesis.cancel()}catch(e){}}
 
-// ---------- API ----------
-async function api(url, payload, method = "POST") {
-  const opts = method === "GET" ? {} : { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) };
-  const res = await fetch(url, opts);
-  let data = await res.json();
-  if (data && typeof data.body === "string") { try { data = JSON.parse(data.body); } catch (e) {} }
-  if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
-  return data;
-}
+/* ---------- DEVICE ---------- */
+function renderDevice(){$("devCode").textContent=store.get("userId")||"save family first"}
+$("simPpm").oninput=e=>$("simV").textContent=e.target.value;$("simT").oninput=e=>$("simTV").textContent=e.target.value;
+$("simSend").onclick=async()=>{const code=store.get("userId");if(!code){$("simMsg").className="msg err";$("simMsg").textContent="Save family contacts first.";return}
+  try{const d=await api(CFG.SESSION_URL,{action:"reading",deviceCode:code,ppm:+$("simPpm").value,tempC:+$("simT").value,humidity:52});
+    $("simMsg").className="msg ok";$("simMsg").textContent=`Sent ✓ Sensor relay: heater ${d.relay}, fan ${d.fan}.`+(store.get("sessionId")?" Check the Guard tab.":" Start Night Guard to see it live.");if(store.get("sessionId"))poll()}catch(e){$("simMsg").className="msg err";$("simMsg").textContent=e.message}};
 
-// ---------- photo ----------
-let photoImg = null;
-$("drop").onclick = () => $("photo").click();
-$("photo").onchange = (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  const img = new Image();
-  img.onload = () => { photoImg = img; drawPhoto([]); $("canvasWrap").style.display = "block"; $("drop").innerHTML = "📷 Change photo"; };
-  img.src = URL.createObjectURL(f);
-};
-function drawPhoto(boxes) {
-  const c = $("canvas"), img = photoImg; if (!img) return;
-  const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  const g = c.getContext("2d");
-  g.drawImage(img, 0, 0, c.width, c.height);
-  const lw = Math.max(3, c.width / 200);
-  boxes.forEach(b => {
-    const x = b.box.Left * c.width, y = b.box.Top * c.height, w = b.box.Width * c.width, h = b.box.Height * c.height;
-    g.strokeStyle = b.hazard ? "#ff4d4d" : "#4fc3f7"; g.lineWidth = lw; g.strokeRect(x, y, w, h);
-    const label = `${b.hazard ? "⚠ " : ""}${b.label} ${Math.round(b.confidence)}%`;
-    g.font = `bold ${Math.max(14, c.width / 40)}px Segoe UI, Arial`;
-    const tw = g.measureText(label).width + 12, th = Math.max(20, c.width / 32);
-    g.fillStyle = b.hazard ? "#ff4d4d" : "#4fc3f7"; g.fillRect(x, Math.max(0, y - th), tw, th);
-    g.fillStyle = "#fff"; g.fillText(label, x + 6, Math.max(th - 6, y - 6));
-  });
-}
-function photoBase64() {
-  const c = document.createElement("canvas"), img = photoImg;
-  const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.85).split(",")[1];
-}
-
-// ---------- analyze ----------
-$("analyzeBtn").onclick = async () => {
-  $("analyzeErr").textContent = "";
-  if (!photoImg) { $("analyzeErr").textContent = "Please add a photo of the room first."; return; }
-  const btn = $("analyzeBtn"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>AI is checking your room...';
-  const [city, lat, lon] = ($("city").value || "Delhi|28.61|77.21").split("|");
-  try {
-    const r = await api(CFG.ANALYZE_URL, {
-      image: photoBase64(), lat: parseFloat(lat), lon: parseFloat(lon), voice: true,
-      answers: { fireBurning: $("qFire").checked, windowClosed: $("qClosed").checked, someoneSleeping: $("qSleep").checked }
-    });
-    lastResult = r; showResult(r, city);
-  } catch (e) {
-    $("analyzeErr").textContent = "Could not check the room: " + e.message;
-  } finally { btn.disabled = false; btn.textContent = "Check my room"; }
-};
-
-function showResult(r, city) {
-  drawPhoto(r.boxes || []);
-  $("result").style.display = "block";
-  const colors = { HIGH: "#ff4d4d", MEDIUM: "#ffb020", LOW: "#3ecf8e" };
-  $("arc").style.stroke = colors[r.riskLevel];
-  $("arc").style.transition = "stroke-dashoffset 1s ease";
-  requestAnimationFrame(() => $("arc").style.strokeDashoffset = 314.16 * (1 - r.score / 100));
-  let n = 0; const step = () => { n = Math.min(r.score, n + 2); $("scoreTxt").textContent = n; if (n < r.score) requestAnimationFrame(step); }; step();
-  $("levelTxt").textContent = r.riskLevel + " RISK"; $("levelTxt").className = "level " + r.riskLevel;
-  $("weatherTxt").textContent = r.weather && r.weather.tempC != null ? `🌡️ ${city} now: ${r.weather.tempC} °C, humidity ${r.weather.humidity}%` : "";
-  $("breakdown").innerHTML = (r.breakdown || []).map(b => `<tr><td>${b.factor}<small>${b.detail}</small></td><td class="pts">+${b.points}</td></tr>`).join("");
-  $("actions").innerHTML = (r.actions || []).map(a => `<li>${a}</li>`).join("");
-  const hz = new Set((r.detected && r.detected.fire) || []);
-  $("chips").innerHTML = Object.entries(r.labels || {}).slice(0, 12).map(([k, v]) => `<span class="chip ${hz.has(k) ? "hz" : ""}">${k} ${Math.round(v)}%</span>`).join("");
-  audioB64 = r.audio || null;
-  $("playBtn").classList.toggle("hidden", !audioB64);
-  if (audioB64) playVoice();
-  if (r.timerSuggestionMinutes) $("minutes").value = String([15, 30, 60, 120, 480].includes(r.timerSuggestionMinutes) ? r.timerSuggestionMinutes : 30);
-  $("result").scrollIntoView({ behavior: "smooth" });
-}
-function playVoice() { if (!audioB64) return; new Audio("data:audio/mpeg;base64," + audioB64).play().catch(() => {}); }
-$("playBtn").onclick = playVoice;
-$("goTimer").onclick = () => showTab("timer");
-
-// ---------- family contacts ----------
-$("saveBtn").onclick = async () => {
-  $("saveErr").textContent = ""; $("saveMsg").textContent = "";
-  const [city, lat, lon] = $("city").value.split("|");
-  const contacts = [$("c1").value.trim(), $("c2").value.trim()].filter(Boolean);
-  try {
-    const r = await api(CFG.SESSION_URL, { action: "saveUser", userId: store.get("userId"), name: $("name").value.trim() || "Friend", city, lat: parseFloat(lat), lon: parseFloat(lon), contacts });
-    store.set("userId", r.userId); store.set("name", $("name").value.trim()); store.set("city", $("city").value);
-    $("saveMsg").textContent = `✅ Saved. ${r.subscribed && r.subscribed.length ? "Ask your family to open the AWS email and click 'Confirm subscription' once." : ""}`;
-  } catch (e) { $("saveErr").textContent = "Could not save: " + e.message; }
-};
-(function restore() {
-  if (store.get("name")) $("name").value = store.get("name");
-  if (store.get("city")) $("city").value = store.get("city");
-})();
-
-// ---------- timer ----------
-$("startBtn").onclick = async () => {
-  $("timerErr").textContent = "";
-  if (!store.get("userId")) { $("timerErr").textContent = "First add your family contacts in tab 3."; return; }
-  try {
-    const r = await api(CFG.SESSION_URL, { action: "startTimer", userId: store.get("userId"), minutes: parseInt($("minutes").value, 10),
-      riskLevel: lastResult ? lastResult.riskLevel : "UNKNOWN", score: lastResult ? lastResult.score : 0 });
-    session = { id: r.sessionId, deadline: r.deadline };
-    store.set("sessionId", r.sessionId);
-    startRunning();
-  } catch (e) { $("timerErr").textContent = "Could not start timer: " + e.message; }
-};
-function startRunning() {
-  $("timerSetup").classList.add("hidden"); $("timerRun").classList.remove("hidden");
-  clearInterval(tick); clearInterval(poll);
-  tick = setInterval(updateCountdown, 500); updateCountdown();
-  poll = setInterval(refreshStatus, 8000); refreshStatus();
-}
-function updateCountdown() {
-  if (!session) return;
-  const left = session.deadline - Math.floor(Date.now() / 1000);
-  const s = Math.max(0, left);
-  $("countdown").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  const over = left <= 0 && session.status !== "SAFE" && session.status !== "ALERTED";
-  $("overdue").classList.toggle("hidden", !over);
-  if (over && !session.alarmed) { session.alarmed = true; alarm(); playVoice(); }
-}
-async function refreshStatus() {
-  if (!session) return;
-  try {
-    const s = await api(CFG.SESSION_URL + "?sessionId=" + encodeURIComponent(session.id), null, "GET");
-    session.status = s.status; session.deadline = s.deadline;
-    $("pill").textContent = s.status; $("pill").className = "status-pill s-" + s.status;
-    $("timeline").innerHTML = (s.timeline || []).map(t => `<li><time>${new Date(t.t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>${t.event}</li>`).join("");
-    if (s.status !== "ACTIVE") { clearInterval(tick); $("overdue").classList.add("hidden"); stopAlarm(); if (s.status === "SAFE") $("countdown").textContent = "SAFE"; if (s.status === "ALERTED") $("countdown").textContent = "ALERTED"; }
-  } catch (e) { /* keep trying */ }
-}
-$("safeBtn").onclick = async () => {
-  if (!session) return;
-  try { await api(CFG.SESSION_URL, { action: "imSafe", sessionId: session.id }); stopAlarm(); refreshStatus(); }
-  catch (e) { alert("Could not check in: " + e.message); }
-};
-$("shareBtn").onclick = () => {
-  const link = location.href.replace(/[^/]*$/, "") + "status.html?id=" + (session ? session.id : "");
-  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => alert("Copied:\n" + link), () => prompt("Family status link:", link));
-};
-$("newTimerBtn").onclick = () => { clearInterval(tick); clearInterval(poll); stopAlarm(); session = null; $("timerRun").classList.add("hidden"); $("timerSetup").classList.remove("hidden"); };
-
-// ---------- alarm (Web Audio beeps) ----------
-function alarm() {
-  try {
-    alarmCtx = new (window.AudioContext || window.webkitAudioContext)();
-    let t = alarmCtx.currentTime;
-    for (let i = 0; i < 10; i++) {
-      const o = alarmCtx.createOscillator(), g = alarmCtx.createGain();
-      o.frequency.value = i % 2 ? 880 : 660; o.connect(g); g.connect(alarmCtx.destination);
-      g.gain.setValueAtTime(0.25, t + i * 0.4); g.gain.setValueAtTime(0, t + i * 0.4 + 0.3);
-      o.start(t + i * 0.4); o.stop(t + i * 0.4 + 0.32);
-    }
-  } catch (e) {}
-}
-function stopAlarm() { try { alarmCtx && alarmCtx.close(); } catch (e) {} alarmCtx = null; }
-
-// Resume a running timer after reload
-(async function resume() {
-  const sid = store.get("sessionId"); if (!sid) return;
-  try {
-    const s = await api(CFG.SESSION_URL + "?sessionId=" + encodeURIComponent(sid), null, "GET");
-    if (s.status === "ACTIVE") { session = { id: sid, deadline: s.deadline, status: s.status }; showTab("timer"); startRunning(); }
-  } catch (e) {}
-})();
+/* ---------- boot ---------- */
+if(scan&&scan.co){/* keep last scan for Night Guard */}
+if(store.get("sessionId")){startPolling()}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 </body>
 </html>

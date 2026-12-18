@@ -1,60 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SafeSigri - Family status</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1F16"><title>SafeSigri · Live family status</title>
+<link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <style>
-  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #15100d; color: #f6efe8; }
-  main { max-width: 560px; margin: 0 auto; padding: 24px 16px; }
-  .card { background: #221a15; border: 1px solid #3a2e25; border-radius: 16px; padding: 20px; }
-  h1 { font-size: 20px; margin: 0 0 4px; } .muted { color: #bfae9f; font-size: 14px; }
-  .pill { display: inline-block; padding: 8px 18px; border-radius: 24px; font-weight: 800; font-size: 20px; margin: 16px 0; }
-  .ACTIVE { background: #3a2a0c; color: #ffb020; } .SAFE { background: #0f3324; color: #3ecf8e; } .ALERTED { background: #3d1111; color: #ff4d4d; }
-  ul { list-style: none; padding: 0; } li { padding: 8px 0 8px 14px; border-left: 2px solid #ff7a1a; margin-left: 4px; }
-  time { color: #bfae9f; margin-right: 8px; }
-  .help { background: #3a1410; border: 1px solid #7a2a1f; border-radius: 12px; padding: 12px; margin-top: 14px; font-size: 14px; }
-  a { color: #ffb347; }
+:root{--ink:#0B1F16;--forest:#14532D;--green:#22C55E;--mint:#DCFCE7;--bg:#F8FAF9;--muted:#6B7280;--safe:#16A34A;--warn:#F59E0B;--danger:#EF4444}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:#111827}
+.app{max-width:480px;margin:0 auto;padding-bottom:30px}
+header{background:linear-gradient(160deg,var(--ink),var(--forest));color:#fff;padding:18px 20px 48px;border-radius:0 0 30px 30px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:40px}.brand h1{font-size:22px;font-weight:700}.brand h1 span{color:var(--green)}
+.tag{font-size:9px;letter-spacing:3px;color:#A7D7B8;margin-top:4px}
+.who{margin-top:16px;font-size:13px;color:#CDE9D6}.who b{display:block;font-size:20px;color:#fff;font-weight:600}
+main{padding:0 16px;margin-top:-30px}
+.card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(11,31,22,.07);padding:18px;margin-bottom:14px;border:1px solid #EEF3F0}
+.state{text-align:center;padding:24px 18px}.state .big{font-size:34px;font-weight:800;letter-spacing:.5px;margin:6px 0}
+.state p{font-size:14px;color:var(--muted);line-height:1.5}
+.ACTIVE .big{color:var(--warn)}.SAFE .big{color:var(--safe)}.ALERTED .big,.DANGER .big{color:var(--danger)}
+.DANGER{background:#FEF2F2;border-color:#FECACA;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(239,68,68,.15)}}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.trio div{background:var(--bg);border-radius:14px;padding:12px 6px;text-align:center}.trio b{display:block;font-size:18px}.trio span{font-size:11px;color:var(--muted)}
+h2{font-size:15px;margin-bottom:6px}
+.tl div{display:flex;gap:10px;font-size:12.5px;padding:7px 0 7px 12px;border-left:2px solid #E5ECE8;position:relative}
+.tl div:before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.tl time{color:var(--muted);min-width:58px}
+.help{font-size:14px;line-height:1.7}.help li{margin-left:18px}
+.btn{display:block;text-align:center;background:var(--danger);color:#fff;text-decoration:none;border-radius:14px;padding:14px;font-weight:600;margin-top:12px}
+.hide{display:none}footer{text-align:center;font-size:11px;color:var(--muted);padding:10px}
 </style>
 </head>
-<body>
+<body><div class="app">
+<header><div class="brand"><img src="logo-white.png" alt=""><div><h1>Safe<span>Sigri</span></h1><div class="tag">DETECT • ALERT • PROTECT</div></div></div>
+  <div class="who" id="who">Live family status<b>Loading…</b></div></header>
 <main>
-  <div class="card">
-    <h1>🔥 SafeSigri family status</h1>
-    <div class="muted" id="who">Loading...</div>
-    <div class="pill" id="pill">...</div>
-    <div class="muted" id="detail"></div>
-    <ul id="timeline"></ul>
-    <div class="help hidden" id="help" style="display:none">
-      <b>What to do now:</b> call them immediately. If there is no answer, go in person or ask a neighbour,
-      open the doors and windows, and move everyone to fresh air. Headache, dizziness, vomiting or
-      unconsciousness can mean carbon-monoxide poisoning. <b>Call 112.</b>
-    </div>
-    <p class="muted" style="margin-top:14px">Updates every 10 seconds · SafeSigri is not a CO detector.</p>
-  </div>
+  <div class="card state" id="stateCard"><div style="font-size:13px;color:var(--muted)">Night Guard</div><div class="big" id="big">…</div><p id="desc"></p></div>
+  <div class="card"><h2>Room right now</h2><div class="trio"><div><b id="ppm">–</b><span id="ppmL">CO ppm</span></div><div><b id="heater">–</b><span>Heater plug</span></div><div><b id="fan">–</b><span>Exhaust fan</span></div></div></div>
+  <div class="card hide" id="helpCard"><h2>What to do now</h2><ol class="help"><li>Call them right now</li><li>No answer? Go there or send a neighbour</li><li>Open all windows and doors, get everyone outside</li><li>Headache, dizziness, vomiting or unconscious → call 112</li></ol><a class="btn" href="tel:112">Call 112</a></div>
+  <div class="card"><h2>Timeline</h2><div class="tl" id="tl"></div><div style="font-size:11px;color:var(--muted);margin-top:10px" id="upd"></div></div>
 </main>
+<footer>SafeSigri estimates risk and is not a certified CO detector · Emergency 112</footer></div>
 <script>
-const CFG = window.SAFESIGRI_CONFIG || {};
-const id = new URLSearchParams(location.search).get("id");
-const fmt = (t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-async function load() {
-  if (!id) { document.getElementById("who").textContent = "No session id in the link."; return; }
-  try {
-    const res = await fetch(CFG.SESSION_URL + "?sessionId=" + encodeURIComponent(id));
-    let s = await res.json();
-    if (s && typeof s.body === "string") s = JSON.parse(s.body);
-    if (s.error) throw new Error(s.error);
-    document.getElementById("who").textContent = `${s.name}${s.city ? " · " + s.city : ""} · room risk ${s.riskLevel} (${s.score}/100)`;
-    const pill = document.getElementById("pill");
-    const label = { ACTIVE: "⏳ Timer running", SAFE: "✅ Safe - checked in", ALERTED: "🚨 Missed check-in" }[s.status] || s.status;
-    pill.textContent = label; pill.className = "pill " + s.status;
-    document.getElementById("detail").textContent = s.status === "ACTIVE" ? `Check-in due at ${fmt(s.deadline)}` : "";
-    document.getElementById("timeline").innerHTML = (s.timeline || []).map(t => `<li><time>${fmt(t.t)}</time>${t.event}</li>`).join("");
-    document.getElementById("help").style.display = s.status === "ALERTED" ? "block" : "none";
-  } catch (e) { document.getElementById("who").textContent = "Could not load status: " + e.message; }
+const CFG=window.SAFESIGRI_CONFIG||{},$=i=>document.getElementById(i),id=new URLSearchParams(location.search).get("id");
+const hm=t=>new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+async function load(){
+  if(!id){$("big").textContent="No session";$("desc").textContent="This link is missing its session id.";return}
+  try{const r=await fetch(CFG.SESSION_URL+"?id="+encodeURIComponent(id));let s=await r.json();if(typeof s.body==="string")s=JSON.parse(s.body);if(s.error)throw new Error(s.error);
+    const ap=!!s.autopilotAt&&s.status!=="SAFE",st=ap?"DANGER":s.status,co=s.co||{};
+    $("who").innerHTML=`Live family status<b>${s.name||"Family member"}${s.city?" · "+s.city:""}</b>`;
+    $("stateCard").className="card state "+st;
+    $("big").textContent={ACTIVE:"Guarding",SAFE:"Safe ✓",ALERTED:"No check-in",DANGER:"CO DANGER"}[st]||st;
+    $("desc").textContent=st==="SAFE"?`Checked in at ${hm(s.safeAt||s.now)}. Everything is fine.`:st==="ALERTED"?"They did not check in on time. Please call them now.":st==="DANGER"?"Carbon monoxide crossed the danger line. Autopilot acted. Call them now.":`Night Guard is on until ${hm(s.deadline)}. They'll check in by then.`;
+    $("ppm").textContent=co.ppm!=null?Math.round(co.ppm):"–";$("ppmL").textContent="CO ppm · "+(co.source==="sensor"?"sensor":"estimate");
+    $("ppm").style.color=co.level==="DANGER"?"#EF4444":co.level==="WARNING"?"#F59E0B":"#16A34A";
+    const d=s.devices||{};$("heater").textContent=d.heater||"–";$("fan").textContent=d.fan||"–";
+    $("helpCard").classList.toggle("hide",!(st==="ALERTED"||st==="DANGER"));
+    $("tl").innerHTML=(s.timeline||[]).slice().reverse().map(e=>`<div><time>${hm(e.t)}</time><span>${e.event}</span></div>`).join("");
+    $("upd").textContent="Updated "+new Date().toLocaleTimeString()+" · refreshes every 5 s";
+  }catch(e){$("big").textContent="Not found";$("desc").textContent=e.message}
 }
-load(); setInterval(load, 10000);
-</script>
-</body>
-</html>
+load();setInterval(load,5000);
+</script></body></html>
